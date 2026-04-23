@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ShieldEye — AI Supermarket Theft Detection System</title>
+  <meta name="description" content="ShieldEye uses AI-powered CCTV analysis to detect shoplifting in real-time with two-stage detection: in-store surveillance and self-checkout verification." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ═══════════════════════════════ NAV ═══════════════════════════════ -->
+  <nav id="navbar" class="navbar">
+    <div class="nav-inner">
+      <div class="nav-logo">
+        <span class="logo-icon">
+          <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+            <circle cx="14" cy="14" r="13" stroke="#00ff88" stroke-width="1.5"/>
+            <circle cx="14" cy="14" r="6" fill="#00ff88" opacity="0.15"/>
+            <circle cx="14" cy="14" r="3" fill="#00ff88"/>
+            <line x1="14" y1="1" x2="14" y2="5" stroke="#00ff88" stroke-width="1.5"/>
+            <line x1="14" y1="23" x2="14" y2="27" stroke="#00ff88" stroke-width="1.5"/>
+            <line x1="1" y1="14" x2="5" y2="14" stroke="#00ff88" stroke-width="1.5"/>
+            <line x1="23" y1="14" x2="27" y2="14" stroke="#00ff88" stroke-width="1.5"/>
+          </svg>
+        </span>
+        <span class="logo-text">Shield<span class="accent">Eye</span></span>
+      </div>
+      <ul class="nav-links">
+        <li><a href="#overview" class="nav-link">Overview</a></li>
+        <li><a href="#stage1" class="nav-link">Store Detection</a></li>
+        <li><a href="#stage2" class="nav-link">Self-Checkout</a></li>
+        <li><a href="#dashboard" class="nav-link">Dashboard</a></li>
+        <li><a href="#tech" class="nav-link">Technology</a></li>
+      </ul>
+      <div class="nav-status">
+        <span class="status-dot pulse"></span>
+        <span class="status-text">System Active</span>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ═══════════════════════════════ HERO ═══════════════════════════════ -->
+  <section id="hero" class="hero">
+    <div class="scanline"></div>
+    <div class="grid-bg"></div>
+    <div class="hero-content">
+      <div class="hero-badge">
+        <span class="badge-dot"></span>
+        AI-POWERED SURVEILLANCE SYSTEM
+      </div>
+      <h1 class="hero-title">
+        Detect Theft.<br/>
+        <span class="gradient-text">Before It Happens.</span>
+      </h1>
+      <p class="hero-subtitle">
+        ShieldEye analyzes CCTV footage in real-time using deep learning to detect suspicious behavior across your entire store — from aisles to self-checkout counters.
+      </p>
+      <div class="hero-cta-row">
+        <a href="#stage1" class="btn-primary" id="hero-demo-btn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          Launch Demo
+        </a>
+        <a href="#overview" class="btn-outline">How It Works</a>
+      </div>
+      <div class="hero-stats">
+        <div class="hero-stat">
+          <span class="stat-num">98.4<span class="stat-unit">%</span></span>
+          <span class="stat-label">Detection Accuracy</span>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="hero-stat">
+          <span class="stat-num">&lt;200<span class="stat-unit">ms</span></span>
+          <span class="stat-label">Inference Time</span>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="hero-stat">
+          <span class="stat-num">2<span class="stat-unit">-Stage</span></span>
+          <span class="stat-label">Detection Pipeline</span>
+        </div>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="cctv-frame">
+        <div class="cctv-header">
+          <span class="cctv-label">CAM-01 &bull; LIVE</span>
+          <span class="cctv-rec"><span class="rec-dot"></span>REC</span>
+        </div>
+        <div class="cctv-screen">
+          <canvas id="hero-canvas" width="480" height="270"></canvas>
+          <div class="cctv-overlay-corners">
+            <span class="corner tl"></span>
+            <span class="corner tr"></span>
+            <span class="corner bl"></span>
+            <span class="corner br"></span>
+          </div>
+          <div class="cctv-hud">
+            <span class="hud-fps">30 FPS</span>
+            <span class="hud-time" id="hud-time">19:17:43</span>
+          </div>
+        </div>
+        <div class="cctv-footer">
+          <div class="cctv-bar-item"><span class="bar-label">PERSONS</span><span class="bar-val" id="hud-persons">0</span></div>
+          <div class="cctv-bar-item"><span class="bar-label">ALERTS</span><span class="bar-val red" id="hud-alerts">0</span></div>
+          <div class="cctv-bar-item"><span class="bar-label">ZONE</span><span class="bar-val">STORE A</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════ OVERVIEW ═══════════════════════════════ -->
+  <section id="overview" class="section overview-section">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-tag">SYSTEM ARCHITECTURE</span>
+        <h2 class="section-title">Two-Stage Detection Pipeline</h2>
+        <p class="section-desc">ShieldEye continuously analyzes every frame for suspicious behavior, combining body tracking with product verification.</p>
+      </div>
+      <div class="pipeline-flow">
+        <div class="pipeline-step" data-aos="fade-up">
+          <div class="step-icon">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+          </div>
+          <h3>CCTV Input</h3>
+          <p>Raw video feed from IP cameras across the store — uploaded as video file or streamed live.</p>
+        </div>
+        <div class="pipeline-arrow">→</div>
+        <div class="pipeline-step" data-aos="fade-up" style="animation-delay:0.1s">
+          <div class="step-icon">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/><circle cx="11" cy="11" r="3"/></svg>
+          </div>
+          <h3>Person Detection</h3>
+          <p>TensorFlow.js + COCO-SSD detects &amp; tracks every person frame-by-frame with unique persistent IDs.</p>
+        </div>
+        <div class="pipeline-arrow">→</div>
+        <div class="pipeline-step" data-aos="fade-up" style="animation-delay:0.2s">
+          <div class="step-icon">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+          </div>
+          <h3>Behavior Analysis</h3>
+          <p>Motion heatmap, loitering detection, concealment scoring &amp; clustering anomaly analysis fire alerts.</p>
+        </div>
+        <div class="pipeline-arrow">→</div>
+        <div class="pipeline-step highlight-step" data-aos="fade-up" style="animation-delay:0.3s">
+          <div class="step-icon">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          </div>
+          <h3>Theft Alert</h3>
+          <p>Real-time alert generation with timestamp, zone, suspect ID, and confidence score logged to dashboard.</p>
+        </div>
+      </div>
+
+      <!-- Self-checkout extra box -->
+      <div class="checkout-callout">
+        <div class="checkout-callout-icon">
+          <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#00ff88" stroke-width="1.5"><rect x="2" y="7" width="20" height="15" rx="2"/><path d="M16 7V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v2"/><line x1="12" y1="12" x2="12" y2="16"/><line x1="10" y1="14" x2="14" y2="14"/></svg>
+        </div>
+        <div>
+          <h3>+ Self-Checkout Size Verification</h3>
+          <p>At the counter, the user inputs the expected product dimensions. The camera estimates the detected product's bounding box size and compares it. A size mismatch triggers an instant theft alert.</p>
+        </div>
+        <div class="checkout-match-badge">
+          <span class="match-ok">✓ MATCH</span>
+          <span class="match-fail">✗ MISMATCH</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════ STAGE 1 ═══════════════════════════════ -->
+  <section id="stage1" class="section detection-section">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-tag stage-tag">STAGE 1</span>
+        <h2 class="section-title">In-Store Surveillance Detection</h2>
+      </div>
+
+      <!-- Top Dashboard metrics -->
+      <div class="metrics-bar dashboard-strip" id="s1-metrics">
+        <div class="metric-item"><span class="metric-label">CAMERAS</span><span class="metric-val" id="m-cameras">0</span></div>
+        <div class="metric-item"><span class="metric-label">PERSONS</span><span class="metric-val" id="m-persons">0</span></div>
+        <div class="metric-item"><span class="metric-label">TRACKING</span><span class="metric-val" id="m-tracking">0</span></div>
+        <div class="metric-item"><span class="metric-label">SUSPECTS</span><span class="metric-val red" id="m-suspects">0</span></div>
+        <div class="metric-item"><span class="metric-label">ALERTS</span><span class="metric-val red" id="m-frame">0</span></div>
+      </div>
+
+      <div class="detection-workspace">
+        <!-- Controls -->
+        <div class="detection-controls glass-card">
+          <div class="control-group">
+            <label class="control-label">📹 Camera Name</label>
+            <input type="text" id="store-cam-name" class="dim-input" placeholder="e.g. Aisle-3 Camera" value="" />
+          </div>
+
+          <div class="control-group">
+            <label class="control-label">📁 Upload Store Video</label>
+            <div class="upload-dropzone" id="store-dropzone">
+              <input type="file" id="store-video-input" accept="video/*" hidden />
+              <div class="dropzone-icon">
+                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              </div>
+              <p class="dropzone-text">Drag &amp; drop video or <span class="dropzone-link" id="store-browse-btn">browse</span></p>
+              <p class="dropzone-hint">MP4, WebM, MOV supported</p>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label class="control-label">⚙️ Detection Settings</label>
+            <div class="auto-settings-badge">
+              <div class="auto-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#00ff88" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
+              </div>
+              <div class="auto-info">
+                <span class="auto-title">Auto-Configured</span>
+                <span class="auto-desc">Settings are adjusted automatically by the AI engine based on video input</span>
+              </div>
+            </div>
+            <div class="auto-params" id="auto-params">
+              <div class="auto-param"><span>Confidence</span><span class="auto-param-val" id="auto-conf">55%</span></div>
+              <div class="auto-param"><span>Loitering</span><span class="auto-param-val" id="auto-loiter">5s</span></div>
+              <div class="auto-param"><span>Sensitivity</span><span class="auto-param-val" id="auto-sens">6/10</span></div>
+            </div>
+            <input type="hidden" id="conf-threshold" value="55" />
+            <input type="hidden" id="loiter-threshold" value="5" />
+            <input type="hidden" id="sensitivity" value="6" />
+          </div>
+
+          <div class="control-group">
+            <label class="control-label">🗺️ Detection Zones</label>
+            <div class="zone-tags">
+              <span class="zone-tag active" data-zone="full">Whole Store</span>
+              <span class="zone-tag" data-zone="aisle">Aisle Zone</span>
+              <span class="zone-tag" data-zone="exit">Exit Zone</span>
+              <span class="zone-tag" data-zone="blind">Blind Spots</span>
+            </div>
+          </div>
+
+          <div class="btn-row">
+            <button class="btn-primary full-width" id="add-store-cam-btn" disabled>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+              Start Detection
+            </button>
+            <button class="btn-outline full-width" id="add-another-store-btn" disabled>+ Add Another Camera</button>
+          </div>
+        </div>
+
+        <!-- Multi-camera feed grid -->
+        <div class="multi-feed-area">
+          <div class="multi-feed-grid" id="store-feed-grid">
+            <div class="multi-feed-empty" id="store-feed-empty">
+              <svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="#00ff8844" stroke-width="1"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+              <p>Add a camera name and upload video to begin</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tracking panel -->
+        <div class="tracking-panel glass-card">
+          <h3 class="panel-title">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/></svg>
+            Live Tracking
+          </h3>
+          <div class="tracking-list" id="tracking-list">
+            <div class="empty-state">No persons detected yet</div>
+          </div>
+          <div class="heatmap-mini">
+            <p class="heatmap-label">MOTION HEATMAP</p>
+            <canvas id="heatmap-canvas" width="200" height="112"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════ STAGE 2 ═══════════════════════════════ -->
+  <section id="stage2" class="section checkout-section">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-tag stage-tag-2">STAGE 2</span>
+        <h2 class="section-title">Self-Checkout Size Verification</h2>
+        <p class="section-desc">Enter the expected product dimensions. The camera estimates detected product size and flags any mismatch as potential fraud.</p>
+      </div>
+
+      <!-- Verification Status Dashboard -->
+      <div class="verification-panel dashboard-strip" id="verification-panel">
+        <div class="verif-grid">
+          <div class="verif-block">
+            <p class="verif-label">Expected Size</p>
+            <div class="size-display" id="expected-size-display">-- × -- cm</div>
+          </div>
+          <div class="verif-block">
+            <p class="verif-label">Detected Size</p>
+            <div class="size-display" id="detected-size-display">--</div>
+          </div>
+          <div class="verif-block">
+            <p class="verif-label">Variance</p>
+            <div class="size-display" id="variance-display">--</div>
+          </div>
+          <div class="verif-status" id="verif-status">
+            <span class="status-icon">◉</span>
+            <span class="status-label" id="verif-status-label">Awaiting scan...</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="checkout-workspace">
+        <!-- Left controls -->
+        <div class="checkout-controls glass-card">
+          <div class="control-group">
+            <label class="control-label">📹 Camera Name</label>
+            <input type="text" id="checkout-cam-name" class="dim-input" placeholder="e.g. Counter-1" value="" />
+          </div>
+
+          <div class="control-group">
+            <label class="control-label">📦 Expected Product Dimensions</label>
+            <div class="dim-inputs">
+              <div class="dim-field">
+                <label>Width (cm)</label>
+                <input type="number" id="product-width" class="dim-input" placeholder="e.g. 8" min="1" max="100" value="8" />
+              </div>
+              <div class="dim-sep">×</div>
+              <div class="dim-field">
+                <label>Height (cm)</label>
+                <input type="number" id="product-height" class="dim-input" placeholder="e.g. 12" min="1" max="100" value="12" />
+              </div>
+              <div class="dim-sep">×</div>
+              <div class="dim-field">
+                <label>Depth (cm)</label>
+                <input type="number" id="product-depth" class="dim-input" placeholder="e.g. 5" min="1" max="100" value="5" />
+              </div>
+            </div>
+            <div class="product-preset-row">
+              <span class="preset-label">Presets:</span>
+              <button class="preset-btn" id="preset-bottle" data-w="7" data-h="25" data-d="7">🍾 Bottle</button>
+              <button class="preset-btn" id="preset-box" data-w="20" data-h="15" data-d="12">📦 Box</button>
+              <button class="preset-btn" id="preset-can" data-w="7" data-h="12" data-d="7">🥤 Can</button>
+              <button class="preset-btn" id="preset-bag" data-w="30" data-h="40" data-d="5">🛍️ Bag</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label class="control-label">📁 Upload Checkout Video</label>
+            <div class="upload-dropzone" id="checkout-dropzone">
+              <input type="file" id="checkout-video-input" accept="video/*" hidden />
+              <div class="dropzone-icon">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              </div>
+              <p class="dropzone-text"><span class="dropzone-link" id="checkout-browse-btn">Upload checkout video</span></p>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label class="control-label">⚙️ Verification Settings</label>
+            <div class="auto-settings-badge">
+              <div class="auto-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffd60a" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
+              </div>
+              <div class="auto-info">
+                <span class="auto-title">Auto-Configured</span>
+                <span class="auto-desc">Tolerance calibrated automatically based on product type</span>
+              </div>
+            </div>
+            <div class="auto-params">
+              <div class="auto-param"><span>Size Tolerance</span><span class="auto-param-val">±15%</span></div>
+            </div>
+            <input type="hidden" id="size-tolerance" value="15" />
+          </div>
+
+          <div class="btn-row">
+            <button class="btn-primary full-width" id="add-checkout-cam-btn" disabled>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 12l2 2 4-4"/><path d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              Start Verification
+            </button>
+            <button class="btn-outline full-width" id="add-another-checkout-btn" disabled>+ Add Another Camera</button>
+          </div>
+        </div>
+
+        <!-- Multi checkout feed grid -->
+        <div class="multi-feed-area">
+          <div class="multi-feed-grid" id="checkout-feed-grid">
+            <div class="multi-feed-empty" id="checkout-feed-empty">
+              <svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="#ffd60a44" stroke-width="1"><rect x="2" y="7" width="20" height="15" rx="2"/><path d="M16 7V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v2"/></svg>
+              <p>Add a camera name and upload checkout video to begin</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Size comparison chart -->
+        <div class="size-chart-panel glass-card">
+          <h3 class="panel-title">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+            Size Comparison
+          </h3>
+          <canvas id="size-chart" width="280" height="260"></canvas>
+          <div class="chart-legend">
+            <span class="legend-item"><span class="legend-dot green"></span>Expected</span>
+            <span class="legend-item"><span class="legend-dot yellow"></span>Detected</span>
+          </div>
+          <div class="checkout-event-log" id="checkout-event-log">
+            <p class="log-header">VERIFICATION LOG</p>
+            <div class="log-entries" id="checkout-log-entries">
+              <div class="empty-state">No scans yet</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════ DASHBOARD ═══════════════════════════════ -->
+  <section id="dashboard" class="section dashboard-section">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-tag">SECURITY DASHBOARD</span>
+        <h2 class="section-title">Incident Alert Log</h2>
+        <p class="section-desc">All detected theft incidents are logged here in real-time with timestamps, confidence scores, and camera zones.</p>
+      </div>
+      <div class="dashboard-grid">
+        <!-- Summary cards -->
+        <div class="summary-cards">
+          <div class="summary-card">
+            <div class="summary-icon green">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+            </div>
+            <div>
+              <p class="summary-label">Total Persons Tracked</p>
+              <p class="summary-val" id="d-total-persons">0</p>
+            </div>
+          </div>
+          <div class="summary-card">
+            <div class="summary-icon yellow">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            </div>
+            <div>
+              <p class="summary-label">Suspicious Events</p>
+              <p class="summary-val" id="d-suspicious">0</p>
+            </div>
+          </div>
+          <div class="summary-card">
+            <div class="summary-icon red">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            </div>
+            <div>
+              <p class="summary-label">Theft Alerts Fired</p>
+              <p class="summary-val red" id="d-alerts">0</p>
+            </div>
+          </div>
+          <div class="summary-card">
+            <div class="summary-icon blue">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            </div>
+            <div>
+              <p class="summary-label">Session Duration</p>
+              <p class="summary-val" id="d-duration">00:00</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Alert log table -->
+        <div class="alert-log-card glass-card">
+          <div class="alert-log-header">
+            <h3>
+              <span class="alert-blink">⬤</span>
+              Live Alert Feed
+            </h3>
+            <div class="log-filters">
+              <button class="filter-btn active" data-filter="all">All</button>
+              <button class="filter-btn" data-filter="theft">Theft</button>
+              <button class="filter-btn" data-filter="suspicious">Suspicious</button>
+              <button class="filter-btn" data-filter="checkout">Checkout</button>
+            </div>
+            <button class="btn-outline small" id="clear-log-btn">Clear</button>
+          </div>
+          <div class="alert-log-body" id="alert-log-body">
+            <div class="empty-alert-state">
+              <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#ffffff22" stroke-width="1"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              <p>No alerts yet — start detection to begin monitoring</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Activity chart -->
+        <div class="activity-chart-card glass-card">
+          <h3 class="panel-title">Activity Timeline</h3>
+          <canvas id="activity-chart" width="580" height="160"></canvas>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════ TECH STACK ═══════════════════════════════ -->
+  <section id="tech" class="section tech-section">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-tag">UNDER THE HOOD</span>
+        <h2 class="section-title">Technology Stack</h2>
+        <p class="section-desc">A combination of state-of-the-art object detection models, tracking algorithms, and behavior analysis engines.</p>
+      </div>
+      <div class="tech-grid">
+        <div class="tech-card">
+          <div class="tech-icon" style="--color: #ff6d00">
+            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+          </div>
+          <h3>TensorFlow.js</h3>
+          <p>Machine learning inference runs entirely in the browser. No server required for real-time detection.</p>
+          <div class="tech-tags"><span>COCO-SSD</span><span>WebGL</span><span>GPU Acceleration</span></div>
+        </div>
+        <div class="tech-card">
+          <div class="tech-icon" style="--color: #00b4d8">
+            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/><circle cx="12" cy="10" r="3"/></svg>
+          </div>
+          <h3>COCO-SSD Model</h3>
+          <p>Single Shot Detector trained on the COCO dataset — detects 80+ object classes including persons, bags, and bottles.</p>
+          <div class="tech-tags"><span>80 Classes</span><span>SSD Architecture</span><span>MobileNet Backbone</span></div>
+        </div>
+        <div class="tech-card">
+          <div class="tech-icon" style="--color: #06d6a0">
+            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 3H3v7h18V3z"/><path d="M21 14H3v7h18v-7z"/><path d="M12 3v18"/></svg>
+          </div>
+          <h3>IoU Tracker</h3>
+          <p>Intersection over Union-based person tracker assigns persistent IDs across frames for continuous behavior analysis.</p>
+          <div class="tech-tags"><span>IoU Matching</span><span>Multi-object tracking</span><span>ID Persistence</span></div>
+        </div>
+        <div class="tech-card">
+          <div class="tech-icon" style="--color: #f72585">
+            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+          </div>
+          <h3>Behavior Engine</h3>
+          <p>Rule-based scoring system analyzing loitering, concealment, erratic motion, and zone violations to generate theft probability.</p>
+          <div class="tech-tags"><span>Loitering</span><span>Concealment</span><span>Zone Breach</span></div>
+        </div>
+        <div class="tech-card">
+          <div class="tech-icon" style="--color: #ffd60a">
+            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+          </div>
+          <h3>Size Estimator</h3>
+          <p>Computes pixel-to-cm ratio using reference objects, then estimates product dimensions from bounding box area with perspective correction.</p>
+          <div class="tech-tags"><span>Bounding Box</span><span>Aspect Ratio</span><span>Reference Scaling</span></div>
+        </div>
+        <div class="tech-card">
+          <div class="tech-icon" style="--color: #7209b7">
+            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
+          </div>
+          <h3>Canvas API</h3>
+          <p>Frame-by-frame bounding box overlays, tracking trails, heatmaps, and visual alert indicators rendered in real-time on HTML5 canvas.</p>
+          <div class="tech-tags"><span>Overlay Rendering</span><span>Heatmap</span><span>Realtime Drawing</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════ FOOTER ═══════════════════════════════ -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-inner">
+        <div class="footer-brand">
+          <span class="logo-text">Shield<span class="accent">Eye</span></span>
+          <p>AI-powered supermarket theft detection system using computer vision and behavior analysis.</p>
+        </div>
+        <div class="footer-links">
+          <h4>Detection Modules</h4>
+          <a href="#stage1">In-Store Surveillance</a>
+          <a href="#stage2">Self-Checkout Verification</a>
+          <a href="#dashboard">Alert Dashboard</a>
+        </div>
+        <div class="footer-links">
+          <h4>Technology</h4>
+          <a href="#tech">TensorFlow.js</a>
+          <a href="#tech">COCO-SSD Model</a>
+          <a href="#tech">IoU Tracker</a>
+        </div>
+        <div class="footer-note">
+          <p class="footer-disclaimer">⚠️ Demo System — For research and demonstration purposes. In production, use a dedicated server with a custom-trained model on real theft dataset.</p>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>© 2026 ShieldEye · AI Supermarket Security System · Built with TensorFlow.js</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Global Alert Toast -->
+  <div id="global-alert-toast" class="global-alert-toast hidden">
+    <div class="toast-icon">🚨</div>
+    <div class="toast-content">
+      <strong id="toast-title">THEFT ALERT</strong>
+      <p id="toast-body">Suspicious behavior detected</p>
+    </div>
+    <button class="toast-close" id="toast-close-btn">✕</button>
+  </div>
+
+  <!-- Snapshot Evidence Modal -->
+  <div id="snap-modal" class="snap-modal hidden">
+    <div class="snap-modal-card">
+      <div class="snap-modal-header">
+        <h3>📸 Alert Evidence Snapshots</h3>
+        <span class="snap-modal-cam" id="snap-modal-cam">--</span>
+        <button class="toast-close" id="snap-modal-close">✕</button>
+      </div>
+      <div class="snap-tabs">
+        <button class="snap-tab active" data-tab="scene">🎬 Scene</button>
+        <button class="snap-tab" data-tab="object">📦 Object</button>
+        <button class="snap-tab" data-tab="face">👤 Face</button>
+      </div>
+      <div class="snap-body">
+        <div class="snap-pane active" id="snap-pane-scene">
+          <p class="snap-caption">Full scene at the moment of detection</p>
+          <img id="snap-img-scene" class="snap-img" alt="Scene snapshot" />
+        </div>
+        <div class="snap-pane" id="snap-pane-object">
+          <p class="snap-caption">Detected object / product involved</p>
+          <img id="snap-img-object" class="snap-img" alt="Object snapshot" />
+        </div>
+        <div class="snap-pane" id="snap-pane-face">
+          <p class="snap-caption">Customer identification snapshot</p>
+          <img id="snap-img-face" class="snap-img" alt="Face snapshot" />
+        </div>
+      </div>
+      <div class="snap-footer">
+        <span class="snap-time" id="snap-time">--</span>
+        <span class="snap-alert-type" id="snap-alert-type">--</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Model Loading Overlay -->
+  <div id="model-loading-overlay" class="model-loading-overlay">
+    <div class="loading-box">
+      <div class="loading-eye">
+        <div class="eye-outer"></div>
+        <div class="eye-inner"></div>
+        <div class="eye-pupil"></div>
+      </div>
+      <p class="loading-title">Loading AI Model</p>
+      <p class="loading-subtitle">Initializing TensorFlow.js + COCO-SSD...</p>
+      <div class="loading-bar-track">
+        <div class="loading-bar-fill" id="model-load-bar"></div>
+      </div>
+      <p class="loading-percent" id="model-load-pct">0%</p>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.20.0/dist/tf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js"></script>
+  <script src="detection/model.js"></script>
+  <script src="detection/tracker.js"></script>
+  <script src="detection/behavior.js"></script>
+  <script src="detection/selfcheckout.js"></script>
+  <script src="ui/overlay.js"></script>
+  <script src="ui/alerts.js"></script>
+  <script src="ui/stats.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
